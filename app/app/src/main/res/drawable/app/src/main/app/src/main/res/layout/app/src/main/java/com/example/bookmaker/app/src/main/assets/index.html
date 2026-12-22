@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BookMaker Android Offline</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --success: #059669;
+      --dark: #0f172a;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .topbar-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-light { background: #f8fafc; color: #0f172a; border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-sm { padding: 5px 8px; font-size: 0.73rem; }
+
+    /* Pages Container */
+    .views-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view-page {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px;
+      padding-bottom: 24px;
+    }
+
+    .view-page.active {
+      display: block;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 9px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      background: #fff;
+    }
+
+    textarea#rawInput {
+      min-height: 230px;
+      line-height: 1.5;
+      font-size: 0.88rem;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin: 7px 0;
+      color: #1e293b;
+    }
+
+    .pill-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-switch button {
+      border: none;
+      background: transparent;
+      padding: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      color: #475569;
+    }
+
+    .pill-switch button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Sort & Organize Item Cards */
+    .item-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+
+    .item-card.is-section {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+    }
+
+    .item-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .item-card-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Rich Text Editor */
+    .editor-shell {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 135px);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .editor-topbar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 6px 8px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .ed-btn {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 7px;
+      flex-shrink: 0;
+      color: #0f172a;
+    }
+
+    .ed-btn:active { background: #dbeafe; }
+
+    .ed-select {
+      height: 32px;
+      width: auto !important;
+      padding: 2px 6px !important;
+      font-size: 0.78rem !important;
+      flex-shrink: 0;
+    }
+
+    .find-bar {
+      display: none;
+      padding: 6px 8px;
+      background: #fef9c3;
+      border-bottom: 1px solid #fde047;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .find-bar.open { display: flex; }
+
+    #richEditor {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      outline: none;
+      line-height: 1.6;
+      font-size: 11pt;
+      font-family: Georgia, "Noto Sans Devanagari", serif;
+    }
+
+    #richEditor table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+    }
+
+    #richEditor td, #richEditor th {
+      border: 1px solid #94a3b8;
+      padding: 6px;
+      min-width: 40px;
+    }
+
+    #richEditor blockquote {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      margin: 8px 0;
+      padding: 8px 12px;
+    }
+
+    /* Preview Box */
+    .preview-frame {
+      background: #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      overflow: auto;
+      max-height: 55vh;
+      border: 1px solid #94a3b8;
+    }
+
+    .preview-paper {
+      background: #fff;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      min-height: 300px;
+      overflow-x: auto;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-family: inherit;
+    }
+
+    .nav-btn span.ico { font-size: 1.15rem; }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #eff6ff;
+      border-top: 2px solid var(--primary);
+    }
+
+    .stats-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-title">📖 BookMaker <span style="font-weight:400; font-size:0.72rem; color:#94a3b8;">Offline</span></div>
+    <div class="topbar-actions">
+      <button class="btn btn-dark" onclick="loadSample()">✨ Sample</button>
+      <button class="btn btn-success" onclick="exportBook('pdf')">📄 PDF</button>
+      <button class="btn btn-primary" onclick="exportBook('doc')">📘 DOC</button>
+    </div>
+  </header>
+
+  <!-- Main Views -->
+  <div class="views-container">
+
+    <!-- TAB 1: PASTE & SORT -->
+    <section class="view-page active" id="view-input">
+      <div class="pill-switch">
+        <button class="active" id="modePasteBtn" onclick="switchInputMode('paste')">📝 पेस्ट / लिखें</button>
+        <button id="modeSortBtn" onclick="switchInputMode('sort')">🗂️ सॉर्ट व मैनेज करें</button>
+      </div>
+
+      <div id="inputPastePanel">
+        <div class="stats-strip" id="statsBar">0 अध्याय • 0 प्रश्न • 0 MCQ</div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>प्रश्न, विकल्प (Options), उत्तर व अध्याय पेस्ट करें</span>
+            <button class="btn btn-danger btn-sm" onclick="clearInput()">साफ़ करें</button>
+          </div>
+          <textarea id="rawInput" placeholder="यहाँ प्रश्न, Options और उत्तर पेस्ट करें...
+# अध्याय 1: सामान्य ज्ञान
+Q1. भारत की राजधानी क्या है?
+(A) मुंबई  (B) नई दिल्ली  (C) कोलकाता  (D) चेन्नई
+Ans. (B) नई दिल्ली
+Exp. 1911 में नई दिल्ली राजधानी बनी।"></textarea>
+        </div>
+
+        <div class="card">
+          <p class="card-title">स्मार्ट पहचान नियम (Auto-Detection)</p>
+          <div class="row-2">
+            <div class="field">
+              <label>प्रश्न शब्द (Comma से):</label>
+              <input type="text" id="qPrefixes" value="Q., Q:, Q, Ques., प्रश्न, प्र., प्र:" />
+            </div>
+            <div class="field">
+              <label>उत्तर शब्द (Comma से):</label>
+              <input type="text" id="aPrefixes" value="Ans., Ans:, Answer:, उत्तर, उ., सही उत्तर:" />
+            </div>
+          </div>
+          <div class="field">
+            <label>व्याख्या शब्द (Explanation):</label>
+            <input type="text" id="expPrefixes" value="Exp., Explanation:, Note:, व्याख्या:, हल:" />
+          </div>
+          <label class="check-row"><input type="checkbox" id="detectNumQ" checked /> "1.", "2." से शुरू होने वाली लाइन को प्रश्न मानें</label>
+          <label class="check-row"><input type="checkbox" id="detectHeadings" checked /> "# हेडिंग" / "Chapter" / "अध्याय" को अध्याय बनाएं</label>
+          <label class="check-row"><input type="checkbox" id="parseBoldMd" checked /> टेक्स्ट में **शब्द** को ऑटोमैटिक बोल्ड करें</label>
+        </div>
+      </div>
+
+      <div id="inputSortPanel" style="display:none;">
+        <div class="card">
+          <p class="card-title">सॉर्टिंग और क्रम सेट करें (Sort & Organize)</p>
+          <div class="row-2" style="margin-bottom:8px;">
+            <button class="btn btn-light" onclick="sortQuestions('az')">🔤 A-Z / अ-ज्ञ सॉर्ट</button>
+            <button class="btn btn-light" onclick="sortQuestions('num')">🔢 नंबर से सॉर्ट (1,2,3)</button>
+            <button class="btn btn-light" onclick="sortQuestions('reverse')">🔄 उल्टा क्रम (Reverse)</button>
+            <button class="btn btn-light" onclick="sortQuestions('shuffle')">🎲 रैंडम मिक्स (Shuffle)</button>
+          </div>
+          <div class="row-2">
+            <button class="btn btn-primary" onclick="autoRenumberText()">#️⃣ Auto Re-Number</button>
+            <button class="btn btn-success" onclick="addNewBlockPrompt()">➕ नया प्रश्न/अध्याय जोड़ें</button>
+          </div>
+        </div>
+        <div id="sortableCardsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOOK, CHAPTER & INDEX -->
+    <section class="view-page" id="view-book">
+      <div class="card">
+        <p class="card-title">किताब व कवर पेज (Title & Cover)</p>
+        <div class="field">
+          <label>किताब का नाम (Book Title):</label>
+          <input type="text" id="bookTitle" value="प्रतियोगी परीक्षा एवं सामान्य ज्ञान संकलन" />
+        </div>
+        <div class="field">
+          <label>उप-शीर्षक (Subtitle):</label>
+          <input type="text" id="bookSubtitle" value="अध्यायवार प्रश्न-उत्तर, MCQ विकल्प और सरल व्याख्या" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>लेखक / संकलक (Author):</label>
+            <input type="text" id="bookAuthor" value="मेरा संकलन" />
+          </div>
+          <div class="field">
+            <label>संस्करण / वर्ष:</label>
+            <input type="text" id="bookEdition" value="संस्करण 2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label>कवर डिज़ाइन:</label>
+          <select id="coverStyle">
+            <option value="classic">Classic Double Frame</option>
+            <option value="modern">Modern Left Accent</option>
+            <option value="banner">Top-Bottom Banner</option>
+          </select>
+        </div>
+        <label class="check-row"><input type="checkbox" id="showCover" checked /> कवर पेज (Cover Page) शामिल करें</label>
+      </div>
+
+      <div class="card">
+        <p class="card-title">प्रस्तावना / भूमिका (Preface - वैकल्पिक)</p>
+        <label class="check-row"><input type="checkbox" id="showPreface" /> किताब में प्रस्तावना पेज जोड़ें</label>
+        <div class="field">
+          <label>प्रस्तावना शीर्षक:</label>
+          <input type="text" id="prefaceTitle" value="प्रस्तावना (Preface)" />
+        </div>
+        <div class="field">
+          <label>प्रस्तावना टेक्स्ट:</label>
+          <textarea id="prefaceText" rows="3">यह पुस्तक विद्यार्थियों और प्रतियोगी परीक्षाओं की तैयारी करने वाले पाठकों के लिए सरल व सटीक रूप में तैयार की गई है।</textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">अनुक्रमणिका (Auto Index / Table of Contents)</p>
+        <label class="check-row"><input type="checkbox" id="showIndex" checked /> अध्यायों की ऑटोमैटिक अनुक्रमणिका (Index) बनाएं</label>
+        <div class="row-2">
+          <div class="field">
+            <label>Index शीर्षक:</label>
+            <input type="text" id="indexTitle" value="अनुक्रमणिका (Index)" />
+          </div>
+          <div class="field">
+            <label>Index स्थिति:</label>
+            <select id="indexPosition">
+              <option value="start">शुरुआत में (कवर के बाद)</option>
+              <option value="end">किताब के अंत में</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="indexShowCounts" checked /> Index में हर अध्याय के प्रश्नों की संख्या दिखाएं</label>
+      </div>
+
+      <div class="card">
+        <p class="card-title">उत्तर दिखाने का तरीका (Answer Display Mode)</p>
+        <div class="field">
+          <select id="answerDisplayMode">
+            <option value="inline">हर प्रश्न के ठीक नीचे उत्तर दिखाएं (Inline)</option>
+            <option value="endkey">अंत में Answer Key टेबल बनाएं (Practice Book)</option>
+            <option value="both">दोनों: नीचे उत्तर + अंत में Answer Key</option>
+            <option value="none">उत्तर छुपाएं (केवल Question Paper / Test)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Answer Key शीर्षक (यदि अंत में हो):</label>
+          <input type="text" id="answerKeyTitle" value="उत्तर कुंजी (Answer Key)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FORMAT CUSTOMIZATION -->
+    <section class="view-page" id="view-format">
+      <div class="card">
+        <p class="card-title">रेडीमेड थीम (Quick Presets)</p>
+        <div class="row-2">
+          <button class="btn btn-light" onclick="applyPreset('classic')">📘 Classic Book</button>
+          <button class="btn btn-light" onclick="applyPreset('digest')">📰 2-Col Guide</button>
+          <button class="btn btn-light" onclick="applyPreset('mcq')">📝 MCQ Practice</button>
+          <button class="btn btn-light" onclick="applyPreset('minimal')">🖨️ Ink Saver</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">पेज व लेआउट सेटिंग्स</p>
+        <div class="row-3">
+          <div class="field">
+            <label>पेज साइज़:</label>
+            <select id="pageSize">
+              <option value="A4">A4</option>
+              <option value="A5">A5 (Book)</option>
+              <option value="Letter">Letter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>कॉलम:</label>
+            <select id="pageCols">
+              <option value="1">1 Column</option>
+              <option value="2">2 Columns</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>बॉर्डर:</label>
+            <select id="pageBorder">
+              <option value="none">None</option>
+              <option value="thin">Thin</option>
+              <option value="double">Double</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label>Margin T/B (mm):</label><input type="number" id="marginTB" value="16" min="6" max="35" /></div>
+          <div class="field"><label>Margin L/R (mm):</label><input type="number" id="marginLR" value="15" min="6" max="35" /></div>
+          <div class="field">
+            <label>फ़ॉन्ट:</label>
+            <select id="bookFont">
+              <option value='Georgia, "Noto Sans Devanagari", serif'>Book Serif</option>
+              <option value='system-ui, "Noto Sans Devanagari", sans-serif'>Clean Sans</option>
+              <option value='"Noto Sans Devanagari", serif'>Hindi Classic</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>पेज हेडर टेक्स्ट (वैकल्पिक):</label>
+          <input type="text" id="runningHeader" placeholder="जैसे: सामान्य ज्ञान संग्रह" />
+        </div>
+        <label class="check-row"><input type="checkbox" id="showPageNum" checked /> PDF में नीचे पेज नंबर दिखाएं</label>
+        <label class="check-row"><input type="checkbox" id="chapterNewPage" /> हर नया अध्याय (Chapter) नए पेज से शुरू करें</label>
+        <label class="check-row"><input type="checkbox" id="keepQATogether" checked /> एक प्रश्न दो पेजों में न टूटे</label>
+      </div>
+
+      <div class="card">
+        <p class="card-title">प्रश्न (Question) स्टाइल</p>
+        <div class="row-3">
+          <div class="field">
+            <label>नंबरिंग:</label>
+            <select id="qNumMode">
+              <option value="original">Original</option>
+              <option value="Q_num">Q1., Q2.</option>
+              <option value="num_only">1., 2.</option>
+              <option value="prashna">प्रश्न 1.</option>
+              <option value="hide">Hide</option>
+            </select>
+          </div>
+          <div class="field"><label>साइज़ (pt):</label><input type="number" id="qSize" value="12" min="8" max="24" /></div>
+          <div class="field"><label>रंग:</label><input type="color" id="qColor" value="#0f172a" /></div>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label>बॉक्स स्टाइल:</label>
+            <select id="qBox">
+              <option value="none">Plain</option>
+              <option value="left">Left Bar</option>
+              <option value="tint">Tint Box</option>
+              <option value="underline">Underline</option>
+            </select>
+          </div>
+          <div class="field"><label>एक्सेंट रंग:</label><input type="color" id="qAccent" value="#2563eb" /></div>
+          <div class="field"><label>बॉक्स रंग:</label><input type="color" id="qBg" value="#eff6ff" /></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="qBold" checked /> प्रश्न को बोल्ड (Bold) रखें</label>
+      </div>
+
+      <div class="card">
+        <p class="card-title">MCQ विकल्प (Options) व उत्तर स्टाइल</p>
+        <div class="row-2">
+          <div class="field">
+            <label>Options लेआउट:</label>
+            <select id="optLayout">
+              <option value="grid2">2 Columns (A / B, C / D)</option>
+              <option value="vertical">1 Column (ऊपर से नीचे)</option>
+              <option value="inline">Inline (एक ही लाइन में)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Options लेबल:</label>
+            <select id="optLabelMode">
+              <option value="original">Original</option>
+              <option value="parenA">(A), (B), (C), (D)</option>
+              <option value="dotA">A., B., C., D.</option>
+              <option value="hindi">क), ख), ग), घ)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label>उत्तर लेबल:</label>
+            <select id="aLabelWeight">
+              <option value="normal">Normal</option>
+              <option value="bold">Bold</option>
+              <option value="italic">Italic</option>
+            </select>
+          </div>
+          <div class="field"><label>उत्तर साइज़ (pt):</label><input type="number" id="aSize" value="10.5" min="8" max="20" step="0.5" /></div>
+          <div class="field">
+            <label>डिवाइडर:</label>
+            <select id="qaDivider">
+              <option value="thin">Thin Line</option>
+              <option value="dotted">Dotted</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FULL RICH TEXT EDITOR -->
+    <section class="view-page" id="view-editor">
+      <div class="editor-shell">
+        <div class="editor-topbar">
+          <button class="btn btn-primary btn-sm" onclick="importBookToRichEditor()">⬇️ ऑटो-किताब को एडिटर में लाएं</button>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-light btn-sm" onclick="toggleFindBar()">🔍 Find</button>
+            <button class="btn btn-danger btn-sm" onclick="clearRichEditor()">साफ़ करें</button>
+          </div>
+        </div>
+
+        <div class="editor-toolbar">
+          <button class="ed-btn" onclick="execCmd('undo')" title="Undo">↩️</button>
+          <button class="ed-btn" onclick="execCmd('redo')" title="Redo">↪️</button>
+          <select class="ed-select" onchange="execHeading(this.value); this.value='';">
+            <option value="">Heading...</option>
+            <option value="P">Normal Text</option>
+            <option value="H1">H1 (Chapter)</option>
+            <option value="H2">H2 (Section)</option>
+            <option value="H3">H3 (Sub)</option>
+          </select>
+          <button class="ed-btn" onclick="execCmd('bold')"><b>B</b></button>
+          <button class="ed-btn" onclick="execCmd('italic')"><i>I</i></button>
+          <button class="ed-btn" onclick="execCmd('underline')"><u>U</u></button>
+          <button class="ed-btn" onclick="execCmd('strikeThrough')"><s>S</s></button>
+          <input type="color" title="Text Color" style="width:32px; height:32px; flex-shrink:0;" onchange="execCmd('foreColor', this.value)" />
+          <input type="color" value="#fef08a" title="Highlight" style="width:32px; height:32px; flex-shrink:0;" onchange="execCmd('hiliteColor', this.value)" />
+          <button class="ed-btn" onclick="execCmd('justifyLeft')">⬅️</button>
+          <button class="ed-btn" onclick="execCmd('justifyCenter')">↔️</button>
+          <button class="ed-btn" onclick="execCmd('justifyRight')">➡️</button>
+          <button class="ed-btn" onclick="execCmd('justifyFull')">☰</button>
+          <button class="ed-btn" onclick="execCmd('insertUnorderedList')">• List</button>
+          <button class="ed-btn" onclick="execCmd('insertOrderedList')">1. List</button>
+          <button class="ed-btn" onclick="execCmd('formatBlock', 'BLOCKQUOTE')">❝ Box</button>
+          <button class="ed-btn" onclick="insertEditorTable()">⊞ Table</button>
+          <button class="ed-btn" onclick="insertEditorHR()">― Line</button>
+          <button class="ed-btn" onclick="insertPageBreak()">📃 PageBreak</button>
+          <button class="ed-btn" onclick="execCmd('removeFormat')">🧹</button>
+        </div>
+
+        <div class="find-bar" id="findBar">
+          <input type="text" id="findInput" placeholder="खोजें (Find)..." style="flex:1; min-width:90px; padding:5px;" />
+          <input type="text" id="replaceInput" placeholder="बदलें (Replace)..." style="flex:1; min-width:90px; padding:5px;" />
+          <button class="btn btn-primary btn-sm" onclick="replaceAllInEditor()">Replace All</button>
+          <button class="btn btn-light btn-sm" onclick="toggleFindBar()">✕</button>
+        </div>
+
+        <div id="richEditor" contenteditable="true">
+          <h1 style="text-align:center;">मेरी किताब</h1>
+          <p>यहाँ आप सीधे कुछ भी टाइप कर सकते हैं, या ऊपर <strong>"⬇️ ऑटो-किताब को एडिटर में लाएं"</strong> बटन दबाकर अपने प्रश्न-उत्तर, कवर, अनुक्रमणिका व अध्यायों को यहाँ एडिट कर सकते हैं।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PREVIEW & EXPORT -->
+    <section class="view-page" id="view-export">
+      <div class="card">
+        <p class="card-title">एक्सपोर्ट सोर्स चुनें (Export Source)</p>
+        <div class="pill-switch">
+          <button class="active" id="srcAutoBtn" onclick="setExportSource('auto')">📘 ऑटो-फ़ॉर्मेट किताब</button>
+          <button id="srcEditorBtn" onclick="setExportSource('editor')">✍️ Rich Editor कंटेंट</button>
+        </div>
+
+        <div class="row-3">
+          <button class="btn btn-success" style="justify-content:center; padding:10px 6px;" onclick="exportBook('pdf')">📄 Save PDF</button>
+          <button class="btn btn-primary" style="justify-content:center; padding:10px 6px;" onclick="exportBook('doc')">📘 Save .DOC</button>
+          <button class="btn btn-dark" style="justify-content:center; padding:10px 6px;" onclick="exportBook('html')">🌐 .HTML</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>लाइव प्रीव्यू (Live Book Preview)</span>
+          <button class="btn btn-light btn-sm" onclick="renderPreview()">🔄 Refresh</button>
+        </div>
+        <div class="preview-frame">
+          <div class="preview-paper" id="previewPaper"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('view-input', this)"><span class="ico">📝</span>सामग्री</button>
+    <button class="nav-btn" onclick="switchTab('view-book', this)"><span class="ico">📘</span>किताब/Index</button>
+    <button class="nav-btn" onclick="switchTab('view-format', this)"><span class="ico">🎨</span>फ़ॉर्मेट</button>
+    <button class="nav-btn" onclick="switchTab('view-editor', this)"><span class="ico">✍️</span>एडिटर</button>
+    <button class="nav-btn" onclick="switchTab('view-export', this)"><span class="ico">📄</span>प्रीव्यू/PDF</button>
+  </nav>
+
+  <script>
+    const SAMPLE_DATA = `# अध्याय 1: भारतीय सामान्य ज्ञान
+
+Q1. भारत की राजधानी क्या है?
+(A) मुंबई  (B) नई दिल्ली  (C) कोलकाता  (D) चेन्नई
+उत्तर: (B) नई दिल्ली
+व्याख्या: वर्ष 1911 में दिल्ली दरबार के दौरान कलकत्ता से **नई दिल्ली** को राजधानी बनाने की घोषणा की गई थी।
+
+प्रश्न 2. भारत का संविधान कब लागू हुआ था?
+A) 15 अगस्त 1947
+B) 26 नवंबर 1949
+C) 26 जनवरी 1950
+D) 2 अक्टूबर 1950
+Ans. C) 26 जनवरी 1950
+
+# अध्याय 2: कंप्यूटर व विज्ञान
+
+Q3. HTML का पूरा नाम क्या है और इसका उपयोग क्या है?
+Ans. HTML का पूरा नाम **HyperText Markup Language** है। इसका उपयोग वेबसाइट और वेब पेज की संरचना बनाने के लिए किया जाता है।
+
+Q4. सूर्य के सबसे नजदीक कौन सा ग्रह है?
+क) शुक्र  ख) मंगल  ग) बुध  घ) बृहस्पति
+उत्तर: ग) बुध`;
+
+    let currentInputMode = "paste";
+    let exportSource = "auto";
+    let parsedBlocks = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    const SETTING_IDS = [
+      "qPrefixes", "aPrefixes", "expPrefixes", "detectNumQ", "detectHeadings", "parseBoldMd",
+      "bookTitle", "bookSubtitle", "bookAuthor", "bookEdition", "coverStyle", "showCover",
+      "showPreface", "prefaceTitle", "prefaceText", "showIndex", "indexTitle", "indexPosition", "indexShowCounts",
+      "answerDisplayMode", "answerKeyTitle",
+      "pageSize", "pageCols", "pageBorder", "marginTB", "marginLR", "bookFont", "runningHeader",
+      "showPageNum", "chapterNewPage", "keepQATogether",
+      "qNumMode", "qSize", "qColor", "qBox", "qAccent", "qBg", "qBold",
+      "optLayout", "optLabelMode", "aLabelWeight", "aSize", "qaDivider"
+    ];
+
+    function getSettings() {
+      const s = {};
+      SETTING_IDS.forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        s[id] = el.type === "checkbox" ? el.checked : el.value;
+      });
+      return s;
+    }
+
+    function applySettingsObj(s) {
+      Object.keys(s).forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = Boolean(s[id]);
+        else el.value = s[id];
+      });
+    }
+
+    function saveAllDraft() {
+      const payload = {
+        rawInput: $("rawInput").value,
+        richHtml: $("richEditor").innerHTML,
+        settings: getSettings()
+      };
+      const json = JSON.stringify(payload);
+      try { localStorage.setItem("bm_android_draft", json); } catch (e) {}
+      if (window.AndroidBridge && window.AndroidBridge.saveDraft) {
+        window.AndroidBridge.saveDraft(json);
+      }
+    }
+
+    function loadAllDraft() {
+      let json = "";
+      if (window.AndroidBridge && window.AndroidBridge.loadDraft) {
+        json = window.AndroidBridge.loadDraft();
+      }
+      if (!json) {
+        try { json = localStorage.getItem("bm_android_draft") || ""; } catch (e) {}
+      }
+      if (json) {
+        try {
+          const data = JSON.parse(json);
+          if (data.settings) applySettingsObj(data.settings);
+          if (typeof data.rawInput === "string" && data.rawInput.trim()) {
+            $("rawInput").value = data.rawInput;
+            if (data.richHtml) $("richEditor").innerHTML = data.richHtml;
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInlineText(str, enableBold) {
+      let out = escapeHTML(str);
+      if (enableBold) out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return out;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function matchPrefix(line, prefixList, allowNum) {
+      const trimmed = line.trim();
+      if (!trimmed) return null;
+
+      for (const rawP of prefixList) {
+        const p = rawP.trim();
+        if (!p) continue;
+        const hasPunct = /[.:)\-–—।]$/.test(p);
+        const stem = p.replace(/[.:)\-–—।]+$/, "").trim();
+        if (!stem) continue;
+        const escStem = escapeRegex(stem);
+
+        const regex = hasPunct
+          ? new RegExp("^(" + escStem + "(?:\\s*\\d+\\s*[.:)\\-–—।]?|\\s*[.:)\\-–—।]+\\s*\\d*\\s*[.:)\\-–—।]?))(?:\\s+(.*)|$)", "i")
+          : new RegExp("^(" + escStem + "(?:\\s*\\d+\\s*[.:)\\-–—।]?|\\s*[.:)\\-–—।]+))(?:\\s+(.*)|$)|^(" + escStem + ")$", "i");
+
+        const m = trimmed.match(regex);
+        if (m) {
+          if (m[3]) return { label: m[3].trim(), content: "" };
+          return { label: (m[1] || "").trim(), content: (m[2] || "").trim() };
+        }
+      }
+
+      if (allowNum) {
+        const nm = trimmed.match(/^(\d{1,4}\s*[.)])\s+(.+)$/);
+        if (nm) return { label: nm[1].trim(), content: nm[2].trim() };
+      }
+      return null;
+    }
+
+    // Parse MCQ Options (supports single line or multi-options on same line)
+    function parseOptionsLine(line) {
+      const trimmed = line.trim();
+      const startOpt = /^([(\[]?[A-Da-dकखगघ][).:\]]|\([1-4]\)|[1-4]\))\s+/;
+      if (!startOpt.test(trimmed)) return null;
+
+      // Split if multiple options appear on same line (e.g. "(A) One  (B) Two")
+      const splitRegex = /\s+(?=(?:[(\[]?[A-Da-dकखगघ][).:\]]|\([1-4]\)|[1-4]\))\s+)/g;
+      const parts = trimmed.split(splitRegex);
+      const result = [];
+      parts.forEach((part) => {
+        const m = part.trim().match(/^([(\[]?[A-Da-dकखगघ][).:\]]|\([1-4]\)|[1-4]\))\s+(.*)$/);
+        if (m) {
+          result.push({ label: m[1].trim(), text: m[2].trim() });
+        }
+      });
+      return result.length ? result : null;
+    }
+
+    function parseRawContent() {
+      const s = getSettings();
+      const lines = $("rawInput").value.replace(/\r\n/g, "\n").split("\n");
+      const qList = s.qPrefixes.split(",").map((x) => x.trim()).filter(Boolean);
+      const aList = s.aPrefixes.split(",").map((x) => x.trim()).filter(Boolean);
+      const expList = s.expPrefixes.split(",").map((x) => x.trim()).filter(Boolean);
+
+      const blocks = [];
+      let cur = null;
+      let state = null; // "q" | "opt" | "a" | "exp"
+
+      const pushCur = () => {
+        if (cur) { blocks.push(cur); cur = null; }
+      };
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+
+        // Chapter / Section Heading
+        if (s.detectHeadings && trimmed) {
+          const hashH = trimmed.match(/^#{1,3}\s+(.+)$/);
+          const chapH = trimmed.match(/^(?:chapter|unit|part|अध्याय|इकाई|भाग)\s*[\d०-९]+(?:\s*[:.\-–—]\s*.*)?$/i);
+          if (hashH) {
+            pushCur(); state = null;
+            blocks.push({ type: "section", text: hashH[1].trim() });
+            continue;
+          } else if (chapH && state !== "q") {
+            pushCur(); state = null;
+            blocks.push({ type: "section", text: trimmed });
+            continue;
+          }
+        }
+
+        // Question
+        const qM = matchPrefix(trimmed, qList, s.detectNumQ && state !== "a" && state !== "exp");
+        if (qM) {
+          pushCur();
+          cur = {
+            type: "qa",
+            qLabel: qM.label,
+            qLines: qM.content ? [qM.content] : [],
+            options: [],
+            aLabel: "",
+            aLines: [],
+            expLabel: "",
+            expLines: []
+          };
+          state = "q";
+          continue;
+        }
+
+        // Answer
+        const aM = matchPrefix(trimmed, aList, false);
+        if (aM) {
+          if (!cur) cur = { type: "qa", qLabel: "", qLines: [], options: [], aLabel: "", aLines: [], expLabel: "", expLines: [] };
+          cur.aLabel = aM.label;
+          if (aM.content) cur.aLines.push(aM.content);
+          state = "a";
+          continue;
+        }
+
+        // Explanation
+        const eM = matchPrefix(trimmed, expList, false);
+        if (eM) {
+          if (!cur) cur = { type: "qa", qLabel: "", qLines: [], options: [], aLabel: "", aLines: [], expLabel: "", expLines: [] };
+          cur.expLabel = eM.label;
+          if (eM.content) cur.expLines.push(eM.content);
+          state = "exp";
+          continue;
+        }
+
+        // Options (only when inside Q or Opt)
+        if (cur && (state === "q" || state === "opt")) {
+          const opts = parseOptionsLine(trimmed);
+          if (opts) {
+            cur.options.push(...opts);
+            state = "opt";
+            continue;
+          }
+        }
+
+        // Continuations
+        if (cur) {
+          if (state === "q" && trimmed) cur.qLines.push(trimmed);
+          else if (state === "a") cur.aLines.push(trimmed);
+          else if (state === "exp") cur.expLines.push(trimmed);
+          else if (state === "opt" && trimmed && cur.options.length) {
+            cur.options[cur.options.length - 1].text += " " + trimmed;
+          }
+        } else if (trimmed) {
+          blocks.push({ type: "note", text: trimmed });
+        }
+      }
+
+      pushCur();
+      parsedBlocks = blocks;
+
+      let secC = 0, qaC = 0, mcqC = 0;
+      blocks.forEach((b) => {
+        if (b.type === "section") secC++;
+        else if (b.type === "qa") {
+          qaC++;
+          if (b.options.length) mcqC++;
+        }
+      });
+      $("statsBar").textContent = `${secC} अध्याय • ${qaC} प्रश्न • ${mcqC} MCQ`;
+      return blocks;
+    }
+
+    // Rebuild raw text from blocks (used after Sorting / Deleting / Moving)
+    function blocksToRawText(blocks) {
+      const out = [];
+      blocks.forEach((b) => {
+        if (b.type === "section") {
+          out.push("# " + b.text, "");
+        } else if (b.type === "note") {
+          out.push(b.text, "");
+        } else if (b.type === "qa") {
+          const qPref = b.qLabel ? b.qLabel + " " : "Q. ";
+          out.push(qPref + b.qLines.join("\n"));
+          b.options.forEach((o) => out.push(`${o.label} ${o.text}`));
+          if (b.aLabel || b.aLines.length) {
+            out.push((b.aLabel ? b.aLabel + " " : "Ans. ") + b.aLines.join("\n").trim());
+          }
+          if (b.expLabel || b.expLines.length) {
+            out.push((b.expLabel ? b.expLabel + " " : "Exp. ") + b.expLines.join("\n").trim());
+          }
+          out.push("");
+        }
+      });
+      return out.join("\n").trim();
+    }
+
+    // Sorting inside chapters
+    function sortQuestions(mode) {
+      const blocks = parseRawContent();
+      const result = [];
+      let bucket = [];
+
+      const flushBucket = () => {
+        if (!bucket.length) return;
+        if (mode === "az") {
+          bucket.sort((a, b) => (a.qLines[0] || "").localeCompare(b.qLines[0] || "", "hi"));
+        } else if (mode === "num") {
+          const getNum = (blk) => {
+            const m = (blk.qLabel || "").match(/\d+/);
+            return m ? parseInt(m[0], 10) : 999999;
+          };
+          bucket.sort((a, b) => getNum(a) - getNum(b));
+        } else if (mode === "reverse") {
+          bucket.reverse();
+        } else if (mode === "shuffle") {
+          for (let i = bucket.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bucket[i], bucket[j]] = [bucket[j], bucket[i]];
+          }
+        }
+        result.push(...bucket);
+        bucket = [];
+      };
+
+      blocks.forEach((b) => {
+        if (b.type === "qa") bucket.push(b);
+        else { flushBucket(); result.push(b); }
+      });
+      flushBucket();
+
+      $("rawInput").value = blocksToRawText(result);
+      parseRawContent();
+      renderSortCards();
+      saveAllDraft();
+      notify("सॉर्टिंग पूरी हुई!");
+    }
+
+    function autoRenumberText() {
+      const blocks = parseRawContent();
+      let idx = 1;
+      blocks.forEach((b) => {
+        if (b.type === "qa") {
+          b.qLabel = "Q" + idx + ".";
+          idx++;
+        }
+      });
+      $("rawInput").value = blocksToRawText(blocks);
+      parseRawContent();
+      renderSortCards();
+      saveAllDraft();
+      notify("सभी प्रश्नों को नया क्रम (Q1, Q2...) मिल गया!");
+    }
+
+    function moveBlock(index, dir) {
+      const blocks = parseRawContent();
+      const target = index + dir;
+      if (target < 0 || target >= blocks.length) return;
+      [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
+      $("rawInput").value = blocksToRawText(blocks);
+      parseRawContent();
+      renderSortCards();
+      saveAllDraft();
+    }
+
+    function deleteBlock(index) {
+      const blocks = parseRawContent();
+      blocks.splice(index, 1);
+      $("rawInput").value = blocksToRawText(blocks);
+      parseRawContent();
+      renderSortCards();
+      saveAllDraft();
+    }
+
+    function addNewBlockPrompt() {
+      const type = prompt("क्या जोड़ना है? '1' लिखें अध्याय के लिए, या '2' लिखें प्रश्न के लिए:", "2");
+      if (type === "1") {
+        const ch = prompt("अध्याय (Chapter) का नाम लिखें:");
+        if (ch) {
+          $("rawInput").value += `\n\n# ${ch.trim()}\n`;
+        }
+      } else if (type === "2") {
+        const q = prompt("प्रश्न लिखें:");
+        if (!q) return;
+        const a = prompt("उत्तर लिखें:");
+        $("rawInput").value += `\n\nQ. ${q.trim()}\nAns. ${(a || "").trim()}\n`;
+      }
+      parseRawContent();
+      renderSortCards();
+      saveAllDraft();
+    }
+
+    function renderSortCards() {
+      const blocks = parseRawContent();
+      const container = $("sortableCardsList");
+      if (!blocks.length) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">कोई डेटा नहीं है। पहले टेक्स्ट पेस्ट करें।</div>`;
+        return;
+      }
+
+      let html = "";
+      blocks.forEach((b, i) => {
+        if (b.type === "section") {
+          html += `
+            <div class="item-card is-section">
+              <div class="item-card-head">
+                <span class="badge">अध्याय / Heading</span>
+                <div class="item-card-actions">
+                  <button class="btn btn-light btn-sm" onclick="moveBlock(${i}, -1)">⬆️</button>
+                  <button class="btn btn-light btn-sm" onclick="moveBlock(${i}, 1)">⬇️</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteBlock(${i})">🗑️</button>
+                </div>
+              </div>
+              <strong>${escapeHTML(b.text)}</strong>
+            </div>`;
+        } else if (b.type === "qa") {
+          const previewQ = (b.qLines[0] || "").slice(0, 75);
+          html += `
+            <div class="item-card">
+              <div class="item-card-head">
+                <span class="badge">${escapeHTML(b.qLabel || "Q")} ${b.options.length ? "• " + b.options.length + " Opt" : ""}</span>
+                <div class="item-card-actions">
+                  <button class="btn btn-light btn-sm" onclick="moveBlock(${i}, -1)">⬆️</button>
+                  <button class="btn btn-light btn-sm" onclick="moveBlock(${i}, 1)">⬇️</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteBlock(${i})">🗑️</button>
+                </div>
+              </div>
+              <div style="font-size:0.84rem; font-weight:600;">${escapeHTML(previewQ)}${previewQ.length >= 75 ? "..." : ""}</div>
+            </div>`;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    function switchInputMode(mode) {
+      currentInputMode = mode;
+      $("modePasteBtn").classList.toggle("active", mode === "paste");
+      $("modeSortBtn").classList.toggle("active", mode === "sort");
+      $("inputPastePanel").style.display = mode === "paste" ? "block" : "none";
+      $("inputSortPanel").style.display = mode === "sort" ? "block" : "none";
+      if (mode === "sort") renderSortCards();
+    }
+
+    function formatOptLabel(orig, idx, mode) {
+      const lettersA = ["(A)", "(B)", "(C)", "(D)"];
+      const lettersDot = ["A.", "B.", "C.", "D."];
+      const hindi = ["क)", "ख)", "ग)", "घ)"];
+      if (mode === "parenA" && idx < 4) return lettersA[idx];
+      if (mode === "dotA" && idx < 4) return lettersDot[idx];
+      if (mode === "hindi" && idx < 4) return hindi[idx];
+      return orig;
+    }
+
+    function formatQNumLabel(orig, idx, mode) {
+      if (mode === "hide") return "";
+      if (mode === "Q_num") return "Q" + idx + ".";
+      if (mode === "num_only") return idx + ".";
+      if (mode === "prashna") return "प्रश्न " + idx + ".";
+      return orig;
+    }
+
+    // Build complete printable/exportable Book Body HTML & CSS
+    function buildBookInnerBody(s, blocks) {
+      let bodyHtml = "";
+
+      // 1. Cover Page
+      if (s.showCover && (s.bookTitle.trim() || s.bookAuthor.trim())) {
+        bodyHtml += `
+          <div class="cover-page cover-${s.coverStyle}">
+            <div class="cover-tag">प्रश्न-उत्तर एवं अध्ययन संकलन</div>
+            <h1 class="cover-title">${escapeHTML(s.bookTitle || "My Book")}</h1>
+            ${s.bookSubtitle ? `<p class="cover-sub">${escapeHTML(s.bookSubtitle)}</p>` : ""}
+            <div class="cover-line"></div>
+            ${s.bookAuthor ? `<div class="cover-author">${escapeHTML(s.bookAuthor)}</div>` : ""}
+            ${s.bookEdition ? `<div class="cover-ed">${escapeHTML(s.bookEdition)}</div>` : ""}
+          </div>
+          <div class="page-break"></div>
+        `;
+      }
+
+      // 2. Preface Page
+      if (s.showPreface && s.prefaceText.trim()) {
+        bodyHtml += `
+          <div class="preface-box">
+            <h2 class="sec-heading">${escapeHTML(s.prefaceTitle || "प्रस्तावना")}</h2>
+            <p style="line-height:1.7; text-align:justify;">${escapeHTML(s.prefaceText).replace(/\n/g, "<br>")}</p>
+          </div>
+          <div class="page-break"></div>
+        `;
+      }
+
+      // Build Index HTML dynamically from sections
+      const buildIndexHtml = () => {
+        const chapters = [];
+        let currentChap = null;
+        blocks.forEach((b) => {
+          if (b.type === "section") {
+            currentChap = { title: b.text, count: 0 };
+            chapters.push(currentChap);
+          } else if (b.type === "qa" && currentChap) {
+            currentChap.count++;
+          }
+        });
+
+        if (!chapters.length) return "";
+        let rows = "";
+        chapters.forEach((ch, idx) => {
+          rows += `
+            <tr>
+              <td style="padding:7px 8px; border-bottom:1px dotted #cbd5e1; width:42px; font-weight:700;">${idx + 1}.</td>
+              <td style="padding:7px 8px; border-bottom:1px dotted #cbd5e1;">${escapeHTML(ch.title)}</td>
+              ${s.indexShowCounts ? `<td style="padding:7px 8px; border-bottom:1px dotted #cbd5e1; text-align:right; color:#475569; white-space:nowrap;">${ch.count} प्रश्न</td>` : ""}
+            </tr>`;
+        });
+
+        return `
+          <div class="index-page">
+            <h2 class="sec-heading">${escapeHTML(s.indexTitle || "अनुक्रमणिका")}</h2>
+            <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+              ${rows}
+            </table>
+          </div>
+          <div class="page-break"></div>
+        `;
+      };
+
+      const indexHtml = s.showIndex ? buildIndexHtml() : "";
+      if (s.showIndex && s.indexPosition === "start" && indexHtml) {
+        bodyHtml += indexHtml;
+      }
+
+      // 3. Main Book Content
+      bodyHtml += `<div class="qa-container ${s.pageCols === "2" ? "cols-2" : ""}">`;
+
+      let qIdx = 0;
+      let secSeen = 0;
+      const answerKeyList = [];
+
+      blocks.forEach((b) => {
+        if (b.type === "section") {
+          secSeen++;
+          if (s.chapterNewPage && secSeen > 1) {
+            bodyHtml += `<div class="page-break"></div>`;
+          }
+          bodyHtml += `<h2 class="sec-heading">${formatInlineText(b.text, s.parseBoldMd)}</h2>`;
+          return;
+        }
+
+        if (b.type === "note") {
+          bodyHtml += `<p style="margin:6px 0 10px 0;">${formatInlineText(b.text, s.parseBoldMd)}</p>`;
+          return;
+        }
+
+        qIdx++;
+        const qLbl = formatQNumLabel(b.qLabel, qIdx, s.qNumMode);
+        const qaCls = ["qa-item"];
+        if (s.keepQATogether) qaCls.push("avoid-break");
+        if (s.qaDivider !== "none") qaCls.push("div-" + s.qaDivider);
+
+        bodyHtml += `<div class="${qaCls.join(" ")}">`;
+
+        // Question
+        const qBody = b.qLines.map((ln) => formatInlineText(ln, s.parseBoldMd)).join("<br>");
+        bodyHtml += `<div class="q-block q-box-${s.qBox}">`;
+        if (qLbl) bodyHtml += `<span class="q-lbl">${escapeHTML(qLbl)}</span> `;
+        bodyHtml += `<span>${qBody}</span></div>`;
+
+        // MCQ Options (uses Table for 2-Column so both PDF & MS Word .doc render cleanly!)
+        if (b.options.length) {
+          if (s.optLayout === "grid2") {
+            bodyHtml += `<table class="opt-table" style="width:100%; border-collapse:collapse; margin:6px 0;">`;
+            for (let k = 0; k < b.options.length; k += 2) {
+              const o1 = b.options[k];
+              const o2 = b.options[k + 1];
+              const l1 = formatOptLabel(o1.label, k, s.optLabelMode);
+              bodyHtml += `<tr>
+                <td style="width:50%; padding:3px 8px 3px 0; vertical-align:top;"><strong>${escapeHTML(l1)}</strong> ${formatInlineText(o1.text, s.parseBoldMd)}</td>`;
+              if (o2) {
+                const l2 = formatOptLabel(o2.label, k + 1, s.optLabelMode);
+                bodyHtml += `<td style="width:50%; padding:3px 0 3px 8px; vertical-align:top;"><strong>${escapeHTML(l2)}</strong> ${formatInlineText(o2.text, s.parseBoldMd)}</td>`;
+              } else {
+                bodyHtml += `<td></td>`;
+              }
+              bodyHtml += `</tr>`;
+            }
+            bodyHtml += `</table>`;
+          } else if (s.optLayout === "inline") {
+            bodyHtml += `<div class="opt-inline" style="margin:5px 0;">`;
+            b.options.forEach((o, k) => {
+              const l = formatOptLabel(o.label, k, s.optLabelMode);
+              bodyHtml += `<span style="margin-right:14px; display:inline-block;"><strong>${escapeHTML(l)}</strong> ${formatInlineText(o.text, s.parseBoldMd)}</span>`;
+            });
+            bodyHtml += `</div>`;
+          } else {
+            bodyHtml += `<div class="opt-vert" style="margin:5px 0;">`;
+            b.options.forEach((o, k) => {
+              const l = formatOptLabel(o.label, k, s.optLabelMode);
+              bodyHtml += `<div style="margin:2px 0;"><strong>${escapeHTML(l)}</strong> ${formatInlineText(o.text, s.parseBoldMd)}</div>`;
+            });
+            bodyHtml += `</div>`;
+          }
+        }
+
+        // Collect for Answer Key
+        if (b.aLines.length || b.aLabel) {
+          answerKeyList.push({ num: qIdx, ans: b.aLines.join(" ").trim() });
+        }
+
+        // Inline Answer & Explanation
+        if (s.answerDisplayMode === "inline" || s.answerDisplayMode === "both") {
+          if (b.aLabel || b.aLines.length) {
+            const aText = b.aLines.filter(Boolean).map((ln) => formatInlineText(ln, s.parseBoldMd)).join("<br>");
+            bodyHtml += `<div class="a-block">`;
+            if (b.aLabel) bodyHtml += `<span class="a-lbl a-lbl-${s.aLabelWeight}">${escapeHTML(b.aLabel)}</span> `;
+            bodyHtml += `${aText}</div>`;
+          }
+          if (b.expLabel || b.expLines.length) {
+            const eText = b.expLines.filter(Boolean).map((ln) => formatInlineText(ln, s.parseBoldMd)).join("<br>");
+            bodyHtml += `<div class="exp-block"><strong>${escapeHTML(b.expLabel || "व्याख्या:")}</strong> ${eText}</div>`;
+          }
+        }
+
+        bodyHtml += `</div>`;
+      });
+
+      bodyHtml += `</div>`; // end qa-container
+
+      // 4. End Answer Key Table
+      if ((s.answerDisplayMode === "endkey" || s.answerDisplayMode === "both") && answerKeyList.length) {
+        bodyHtml += `<div class="page-break"></div>`;
+        bodyHtml += `<h2 class="sec-heading">${escapeHTML(s.answerKeyTitle || "उत्तर कुंजी")}</h2>`;
+        bodyHtml += `<table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:0.92em;">`;
+        for (let i = 0; i < answerKeyList.length; i += 2) {
+          const item1 = answerKeyList[i];
+          const item2 = answerKeyList[i + 1];
+          bodyHtml += `<tr>
+            <td style="border:1px solid #cbd5e1; padding:6px 8px; width:50%;"><strong>${item1.num}.</strong> ${escapeHTML(item1.ans)}</td>`;
+          if (item2) {
+            bodyHtml += `<td style="border:1px solid #cbd5e1; padding:6px 8px; width:50%;"><strong>${item2.num}.</strong> ${escapeHTML(item2.ans)}</td>`;
+          } else {
+            bodyHtml += `<td style="border:1px solid #cbd5e1; padding:6px 8px;"></td>`;
+          }
+          bodyHtml += `</tr>`;
+        }
+        bodyHtml += `</table>`;
+      }
+
+      if (s.showIndex && s.indexPosition === "end" && indexHtml) {
+        bodyHtml += `<div class="page-break"></div>` + indexHtml;
+      }
+
+      return bodyHtml;
+    }
+
+    function buildFullExportDocument(isWordDoc) {
+      const s = getSettings();
+      const blocks = parseRawContent();
+
+      const contentHtml = exportSource === "editor"
+        ? $("richEditor").innerHTML
+        : buildBookInnerBody(s, blocks);
+
+      const pageNumCss = s.showPageNum
+        ? `@bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #64748b; }`
+        : "";
+      const headCss = s.runningHeader.trim()
+        ? `@top-right { content: "${s.runningHeader.replace(/"/g, '\\"')}"; font-size: 8.5pt; color: #64748b; }`
+        : "";
+
+      const borderOverlay = (!isWordDoc && s.pageBorder !== "none")
+        ? `<div style="position:fixed; inset:0; pointer-events:none; border:${s.pageBorder === "double" ? "3px double #334155" : "1px solid #334155"};"></div>`
+        : "";
+
+      const wordNamespace = isWordDoc
+        ? `xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"`
+        : "";
+
+      return `<!DOCTYPE html>
+<html ${wordNamespace} lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHTML(s.bookTitle || "Book")}</title>
+<style>
+  @page {
+    size: ${s.pageSize};
+    margin: ${s.marginTB}mm ${s.marginLR}mm;
+    ${pageNumCss}
+    ${headCss}
+  }
+  body {
+    font-family: ${s.bookFont};
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page-break { page-break-before: always; break-before: page; clear: both; }
+  .cover-page {
+    text-align: center;
+    padding: 60px 24px;
+    min-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .cover-classic { border: 3px double #1e293b; }
+  .cover-modern { border-left: 10px solid ${s.qAccent}; text-align: left; align-items: flex-start; background: #f8fafc; }
+  .cover-banner { border-top: 14px solid ${s.qAccent}; border-bottom: 14px solid ${s.qAccent}; }
+  .cover-tag { font-size: 10pt; letter-spacing: 1.5px; color: ${s.qAccent}; font-weight: 700; margin-bottom: 14px; }
+  .cover-title { font-size: 24pt; font-weight: 800; margin: 0 0 12px 0; color: #0f172a; line-height: 1.25; }
+  .cover-sub { font-size: 12pt; color: #475569; margin: 0 0 24px 0; }
+  .cover-line { width: 80px; height: 3px; background: ${s.qAccent}; margin-bottom: 20px; }
+  .cover-author { font-size: 12pt; font-weight: 700; color: #0f172a; }
+  .cover-ed { font-size: 10pt; color: #64748b; margin-top: 4px; }
+
+  .sec-heading {
+    font-size: 14pt;
+    font-weight: 800;
+    color: ${s.qAccent};
+    border-bottom: 2px solid ${s.qAccent};
+    padding-bottom: 4px;
+    margin: 18px 0 12px 0;
+    column-span: all;
+    break-after: avoid;
+  }
+  .cols-2 { column-count: 2; column-gap: 20px; column-rule: 1px solid #e2e8f0; }
+  .qa-item { margin: 10px 0 14px 0; }
+  .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+  .div-thin { border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+  .div-dotted { border-bottom: 1px dotted #94a3b8; padding-bottom: 10px; }
+
+  .q-block {
+    font-size: ${s.qSize}pt;
+    font-weight: ${s.qBold ? "700" : "400"};
+    color: ${s.qColor};
+    line-height: 1.45;
+    margin-bottom: 5px;
+    break-after: avoid;
+  }
+  .q-box-left { background: ${s.qBg}; border-left: 4px solid ${s.qAccent}; padding: 6px 10px; }
+  .q-box-tint { background: ${s.qBg}; padding: 6px 10px; border-radius: 4px; }
+  .q-box-underline { border-bottom: 1.5px solid ${s.qAccent}; padding-bottom: 4px; }
+  .q-lbl { color: ${s.qAccent}; }
+
+  .opt-table, .opt-vert, .opt-inline { font-size: ${s.aSize}pt; color: #1e293b; }
+
+  .a-block { font-size: ${s.aSize}pt; line-height: 1.6; color: #334155; margin-top: 5px; }
+  .a-lbl-normal { font-weight: 400; }
+  .a-lbl-bold { font-weight: 700; color: #0f172a; }
+  .a-lbl-italic { font-style: italic; }
+
+  .exp-block {
+    font-size: ${Math.max(8.5, parseFloat(s.aSize) - 0.8)}pt;
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+    padding: 5px 8px;
+    margin-top: 5px;
+    color: #475569;
+  }
+  table { border-collapse: collapse; }
+  blockquote { border-left: 4px solid ${s.qAccent}; background: #f8fafc; padding: 8px 12px; margin: 8px 0; }
+</style>
+</head>
+<body>
+  ${borderOverlay}
+  ${contentHtml}
+</body>
+</html>`;
+    }
+
+    function renderPreview() {
+      const s = getSettings();
+      const blocks = parseRawContent();
+      const body = exportSource === "editor"
+        ? $("richEditor").innerHTML
+        : buildBookInnerBody(s, blocks);
+
+      const paper = $("previewPaper");
+      paper.style.fontFamily = s.bookFont;
+      paper.innerHTML = body
+        .replace(/class="page-break"/g, 'style="border-top:2px dashed #94a3b8; margin:16px 0;"')
+        .replace(/class="cover-page/g, 'style="text-align:center; padding:24px 12px; border:2px double #334155; margin-bottom:14px;" class="cover-page')
+        .replace(/class="sec-heading"/g, `style="font-size:1.15rem; font-weight:800; color:${s.qAccent}; border-bottom:2px solid ${s.qAccent}; padding-bottom:3px; margin:14px 0 8px 0;"`)
+        .replace(/class="q-block/g, `style="font-size:${s.qSize}pt; font-weight:${s.qBold ? 700 : 400}; color:${s.qColor}; margin:8px 0 4px 0;" class="q-block`)
+        .replace(/class="a-block"/g, `style="font-size:${s.aSize}pt; color:#334155; line-height:1.55; margin-top:4px;"`);
+    }
+
+    function exportBook(type) {
+      const s = getSettings();
+      if (exportSource === "auto" && !$("rawInput").value.trim()) {
+        notify("कृपया पहले प्रश्न-उत्तर पेस्ट करें (या Sample बटन दबाएं)।");
+        return;
+      }
+
+      const title = s.bookTitle || "My-Book";
+      if (type === "pdf") {
+        const html = buildFullExportDocument(false);
+        if (window.AndroidBridge && window.AndroidBridge.exportPdf) {
+          window.AndroidBridge.exportPdf(html, title, s.pageSize);
+        } else {
+          // Browser fallback testing
+          const w = window.open("", "_blank");
+          w.document.write(html);
+          w.document.close();
+          w.print();
+        }
+      } else if (type === "doc") {
+        const wordHtml = buildFullExportDocument(true);
+        if (window.AndroidBridge && window.AndroidBridge.exportDoc) {
+          window.AndroidBridge.exportDoc(wordHtml, title);
+        } else {
+          notify("Android ऐप के अंदर से ही .DOC फाइल सेव होगी।");
+        }
+      } else if (type === "html") {
+        const html = buildFullExportDocument(false);
+        if (window.AndroidBridge && window.AndroidBridge.exportHtml) {
+          window.AndroidBridge.exportHtml(html, title);
+        }
+      }
+    }
+
+    // Rich Editor Functions
+    function importBookToRichEditor() {
+      const s = getSettings();
+      const blocks = parseRawContent();
+      if (!blocks.length) {
+        notify("पहले सामग्री टैब में प्रश्न-उत्तर पेस्ट करें।");
+        return;
+      }
+      $("richEditor").innerHTML = buildBookInnerBody(s, blocks);
+      setExportSource("editor");
+      saveAllDraft();
+      notify("किताब एडिटर में आ गई! अब आप सीधे एडिट कर सकते हैं।");
+    }
+
+    function execCmd(cmd, val = null) {
+      document.execCommand(cmd, false, val);
+      $("richEditor").focus();
+      saveAllDraft();
+    }
+
+    function execHeading(tag) {
+      if (!tag) return;
+      document.execCommand("formatBlock", false, tag);
+      $("richEditor").focus();
+      saveAllDraft();
+    }
+
+    function insertEditorTable() {
+      const rows = parseInt(prompt("कितनी Rows चाहिए?", "3"), 10) || 2;
+      const cols = parseInt(prompt("कितने Columns चाहिए?", "2"), 10) || 2;
+      let t = `<table style="width:100%; border-collapse:collapse;">`;
+      for (let r = 0; r < rows; r++) {
+        t += "<tr>";
+        for (let c = 0; c < cols; c++) {
+          t += `<td style="border:1px solid #94a3b8; padding:6px;">Cell</td>`;
+        }
+        t += "</tr>";
+      }
+      t += "</table><p></p>";
+      execCmd("insertHTML", t);
+    }
+
+    function insertEditorHR() {
+      execCmd("insertHTML", `<hr style="border:none; border-top:1px solid #94a3b8; margin:12px 0;">`);
+    }
+
+    function insertPageBreak() {
+      execCmd("insertHTML", `<div class="page-break" style="border-top:2px dashed #2563eb; margin:14px 0; text-align:center; font-size:10px; color:#2563eb;">--- PAGE BREAK ---</div><p></p>`);
+    }
+
+    function toggleFindBar() {
+      $("findBar").classList.toggle("open");
+    }
+
+    function replaceAllInEditor() {
+      const findVal = $("findInput").value;
+      const repVal = $("replaceInput").value;
+      if (!findVal) return;
+      const re = new RegExp(escapeRegex(findVal), "g");
+      $("richEditor").innerHTML = $("richEditor").innerHTML.replace(re, escapeHTML(repVal));
+      saveAllDraft();
+      notify("Replace पूरा हुआ!");
+    }
+
+    function clearRichEditor() {
+      if (confirm("क्या आप Rich Editor साफ़ करना चाहते हैं?")) {
+        $("richEditor").innerHTML = "<p></p>";
+        saveAllDraft();
+      }
+    }
+
+    function setExportSource(src) {
+      exportSource = src;
+      $("srcAutoBtn").classList.toggle("active", src === "auto");
+      $("srcEditorBtn").classList.toggle("active", src === "editor");
+      renderPreview();
+    }
+
+    function applyPreset(name) {
+      const map = {
+        classic: { pageSize: "A4", pageCols: "1", qBox: "none", qAccent: "#1e3a8a", optLayout: "grid2", answerDisplayMode: "inline", qaDivider: "thin", pageBorder: "none" },
+        digest: { pageSize: "A4", pageCols: "2", qBox: "underline", qAccent: "#0f766e", optLayout: "vertical", answerDisplayMode: "inline", qaDivider: "dotted", pageBorder: "thin", qSize: "10.5", aSize: "9.5" },
+        mcq: { pageSize: "A4", pageCols: "1", qBox: "left", qAccent: "#2563eb", optLayout: "grid2", answerDisplayMode: "endkey", qaDivider: "thin", pageBorder: "none" },
+        minimal: { pageSize: "A5", pageCols: "1", qBox: "none", qAccent: "#000000", optLayout: "inline", answerDisplayMode: "inline", qaDivider: "none", pageBorder: "none", showCover: false }
+      };
+      if (map[name]) {
+        applySettingsObj(map[name]);
+        saveAllDraft();
+        renderPreview();
+        notify("थीम लागू हो गई!");
+      }
+    }
+
+    function switchTab(viewId, btn) {
+      document.querySelectorAll(".view-page").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      $(viewId).classList.add("active");
+      btn.classList.add("active");
+      if (viewId === "view-export") renderPreview();
+    }
+
+    function loadSample() {
+      $("rawInput").value = SAMPLE_DATA;
+      parseRawContent();
+      saveAllDraft();
+      notify("Sample डेटा लोड हो गया!");
+    }
+
+    function clearInput() {
+      if (confirm("सारा टेक्स्ट साफ़ करें?")) {
+        $("rawInput").value = "";
+        parseRawContent();
+        saveAllDraft();
+      }
+    }
+
+    function notify(msg) {
+      if (window.AndroidBridge && window.AndroidBridge.showToast) {
+        window.AndroidBridge.showToast(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    window.handleAndroidBack = function () {
+      const activeView = document.querySelector(".view-page.active").id;
+      if (activeView !== "view-input") {
+        switchTab("view-input", document.querySelectorAll(".nav-btn")[0]);
+        return "handled";
+      }
+      return "exit";
+    };
+
+    // Listeners
+    $("rawInput").addEventListener("input", () => { parseRawContent(); saveAllDraft(); });
+    $("richEditor").addEventListener("input", saveAllDraft);
+    SETTING_IDS.forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener("input", saveAllDraft);
+        el.addEventListener("change", saveAllDraft);
+      }
+    });
+
+    // Init
+    if (!loadAllDraft()) {
+      $("rawInput").value = SAMPLE_DATA;
+    }
+    parseRawContent();
+  </script>
+</body>
+</html>
